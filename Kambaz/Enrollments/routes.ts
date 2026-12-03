@@ -1,22 +1,23 @@
 import EnrollmentsDao from "./dao";
 
-export default function EnrollmentRoutes(app, db) {
-    const dao = EnrollmentsDao(db);
+export default function EnrollmentRoutes(app) {
+    const dao = EnrollmentsDao();
 
-    const findEnrollmentsForUser = (req, res) => {
+    const findEnrollmentsForUser = async (req, res) => {
         const { uid } = req.params;
-        res.json(dao.findEnrollmentsForUser(uid));
+        const enrollments = await dao.findEnrollmentsForUser(uid);
+        res.json(enrollments);
     };
 
-    const enrollIntoCourse = (req, res) => {
+    const enrollIntoCourse = async (req, res) => {
         const { uid, cid } = req.params;
-        const enrollment = dao.enrollUserInCourse(uid, cid);
+        const enrollment = await dao.enrollUserInCourse(uid, cid);
         res.json(enrollment);
     };
 
-    const unenrollFromCourse = (req, res) => {
+    const unenrollFromCourse = async (req, res) => {
         const { uid, cid } = req.params;
-        dao.unenrollUserFromCourse(uid, cid);
+        await dao.unenrollUserFromCourse(uid, cid);
         res.sendStatus(200);
     };
 

@@ -13,6 +13,7 @@ import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 import mongoose from "mongoose";
 import QuizRoutes from "./Kambaz/Quizzes/routes";
+import QuestionRoutes from "./Kambaz/Questions/routes";
 
 const CONNECTION_STRING =
     process.env.DATABASE_CONNECTION_STRING ||
@@ -55,5 +56,6 @@ ModuleRoutes(app);
 AssignmentRoutes(app);
 EnrollmentRoutes(app);
 QuizRoutes(app);
+QuestionRoutes(app);
 
 app.listen(process.env.PORT || 4000);

@@ -1,5 +1,9 @@
 import CoursesDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
+import {
+    isFaculty,
+    canEditCourse,
+} from "../Quizzes/authorization";
 
 export default function CourseRoutes(app) {
     const dao = CoursesDao();
@@ -11,7 +15,10 @@ export default function CourseRoutes(app) {
     };
 
     const findCourseById = async (req, res) => {
-        const course = await dao.findCourseById(req.params.courseId);
+        const course = await dao.findCourseById(
+            req.params.courseId
+        );
+
         res.json(course);
     };
 
@@ -29,42 +36,69 @@ export default function CourseRoutes(app) {
             userId = currentUser._id;
         }
 
-        const courses = await enrollmentsDao.findCoursesForUser(userId);
+        const courses =
+            await enrollmentsDao.findCoursesForUser(userId);
+
         res.json(courses);
     };
 
     const findUsersForCourse = async (req, res) => {
         const { cid } = req.params;
-        const users = await enrollmentsDao.findUsersForCourse(cid);
+        const users =
+            await enrollmentsDao.findUsersForCourse(cid);
+
         res.json(users);
     };
 
     const createCourse = async (req, res) => {
-        const newCourse = await dao.createCourse(req.body);
+        if (!isFaculty(req)) {
+            return res.sendStatus(403);
+        }
 
         const currentUser = req.session["currentUser"];
 
-        if (currentUser) {
-            await enrollmentsDao.enrollUserInCourse(
-                currentUser._id,
-                newCourse._id
-            );
-        }
+        const newCourse = await dao.createCourse(req.body);
+
+        await enrollmentsDao.enrollUserInCourse(
+            currentUser._id,
+            newCourse._id
+        );
 
         res.json(newCourse);
     };
 
     const deleteCourse = async (req, res) => {
         const { courseId } = req.params;
-        await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
+
+        if (!(await canEditCourse(req, courseId))) {
+            return res.sendStatus(403);
+        }
+
+        await enrollmentsDao.unenrollAllUsersFromCourse(
+            courseId
+        );
+
         const status = await dao.deleteCourse(courseId);
+
         res.send(status);
     };
 
     const updateCourse = async (req, res) => {
         const { courseId } = req.params;
-        const courseUpdates = req.body;
-        const status = await dao.updateCourse(courseId, courseUpdates);
+
+        if (!(await canEditCourse(req, courseId))) {
+            return res.sendStatus(403);
+        }
+
+        const courseUpdates = { ...req.body };
+
+        delete courseUpdates._id;
+
+        const status = await dao.updateCourse(
+            courseId,
+            courseUpdates
+        );
+
         res.send(status);
     };
 

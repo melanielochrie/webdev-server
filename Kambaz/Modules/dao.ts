@@ -22,10 +22,15 @@ export default function ModulesDao() {
         );
     }
 
+    function findModuleById(moduleId: string) {
+        return model.findById(moduleId);
+    }
+
     return {
         findModulesForCourse,
         createModule,
         deleteModule,
         updateModule,
+        findModuleById,
     };
 }

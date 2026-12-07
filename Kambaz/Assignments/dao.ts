@@ -26,10 +26,15 @@ export default function AssignmentsDao() {
         );
     }
 
+    function findAssignmentById(assignmentId: string) {
+        return model.findById(assignmentId);
+    }
+
     return {
         findAssignmentsForCourse,
         createAssignment,
         deleteAssignment,
         updateAssignment,
+        findAssignmentById,
     };
 }
